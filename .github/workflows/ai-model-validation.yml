@@ -1,7 +1,8 @@
 name: AI & CV Pipeline Validation
 
 on:
-  pull_request:
+  push:
+    branches: [main, master]
     paths:
       - "backend/app/vision/**"
       - "backend/app/services/**"
@@ -9,6 +10,15 @@ on:
       - "automation-testing/tests/image_processing/**"
       - "automation-testing/src/ai/**"
   workflow_dispatch:
+    inputs:
+      publish_pages:
+        description: Update separate Custom + Allure reports on GitHub Pages
+        type: boolean
+        default: true
+      send_email:
+        description: Send Gmail QA report email
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,12 +61,31 @@ jobs:
           cd automation-testing
           npx playwright test tests/image_processing tests/ai_ml
 
-      - name: Upload sanitized AI/CV validation report
-        if: always()
+      - name: Upload raw AI/CV test results
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: ai-validation-${{ github.run_id }}
+          name: raw-ai-${{ github.run_id }}
           path: |
-            automation-testing/reports/*.json
-            automation-testing/reports/*.xml
+            automation-testing/reports/playwright-results.json
+            automation-testing/reports/playwright-junit.xml
+            automation-testing/reports/allure-results
           retention-days: 14
+
+  publish-dual-reports:
+    needs: [ai-cv-validation]
+    if: always() && !cancelled()
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_publish-qa-reports.yml
+    with:
+      raw_artifact_name: raw-ai-${{ github.run_id }}
+      suite_slug: ai-cv
+      workflow_label: AI & CV Pipeline Validation
+      publish_pages: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_pages != false }}
+      send_email: ${{ inputs.send_email == true }}
+      test_env: ci
+    secrets: inherit

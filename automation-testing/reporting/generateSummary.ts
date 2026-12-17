@@ -42,7 +42,7 @@ function buildDomainHtmlReport(
   .nav a{display:inline-block;padding:6px 12px;border-radius:999px;background:#261f1b;border:1px solid #4a3e37;color:#f2c26b;text-decoration:none;font-size:12px;font-weight:700;}
 </style>
 </head><body><div class="card">
-<div class="nav"><a href="./">&larr; Back to Live QA Portal</a><a href="./allure/">Open Allure Interactive Report</a></div>
+<div class="nav"><a href="./Test_Execution_Summary.html">&larr; Custom QA Report</a><a href="./allure-html/index.html">Open Allure Interactive Report</a></div>
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(subtitle)} — Generated ${escapeHtml(data.executedAtIst)} | Commit ${escapeHtml(data.commitSha)}</p>
 <table><thead><tr><th>TC ID</th><th>Priority</th><th>Requirement</th><th>Scenario</th><th>Status</th><th>Duration</th></tr></thead>
@@ -212,13 +212,17 @@ export function generateAllReports(
 
   const rawLiveUrl = (process.env.QA_LIVE_REPORT_URL ?? "").trim();
   const liveBase = rawLiveUrl ? (rawLiveUrl.endsWith("/") ? rawLiveUrl : `${rawLiveUrl}/`) : "./";
+  const customPrefix = rawLiveUrl ? `${liveBase}custom/` : "./";
+  const allureHref = rawLiveUrl ? `${liveBase}allure/` : "./allure-html/index.html";
   const rawRunUrl = (process.env.QA_RUN_URL ?? "").trim();
 
-  const linkPill = (label: string, href: string, primary = false) =>
+  const linkPill = (label: string, href: string, accent: "amber" | "sky" | "neutral" = "neutral") =>
     `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:4px 6px 4px 0;padding:7px 14px;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;${
-      primary
+      accent === "amber"
         ? "background-color:#f2862b;color:#110d0b;border:1px solid #f2c26b;"
-        : "background-color:#261f1b;color:#f7f3ee;border:1px solid #4a3e37;"
+        : accent === "sky"
+          ? "background-color:#32589c;color:#ffffff;border:1px solid #6f8fce;"
+          : "background-color:#261f1b;color:#f7f3ee;border:1px solid #4a3e37;"
     }">${escapeHtml(label)}</a>`;
 
   const liveLinksBlock = `<tr><td style="padding-bottom:14px;">
@@ -226,20 +230,21 @@ export function generateAllReports(
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
         <tr>
           <td style="font-size:11.5px;color:#b8afa6;text-transform:uppercase;letter-spacing:0.08em;padding-bottom:6px;font-weight:700;">
-            ${rawLiveUrl ? "Live GitHub Pages Dashboards &amp; Interactive Reports" : "Interactive Dashboards &amp; Domain Reports"}
+            ${rawLiveUrl ? "Live GitHub Pages Dashboards (Custom + Allure Separated)" : "Interactive Dashboards &amp; Domain Reports"}
           </td>
         </tr>
         <tr>
           <td>
-            ${rawLiveUrl ? linkPill("Live QA Portal", liveBase, true) : ""}
-            ${linkPill("Allure Interactive Report", `${liveBase}allure/`, !rawLiveUrl)}
-            ${linkPill("AI &amp; ONNX", `${liveBase}AI_Model_Validation_Report.html`)}
-            ${linkPill("Privacy P0", `${liveBase}Privacy_Validation_Report.html`)}
-            ${linkPill("Evidence SHA-256", `${liveBase}Evidence_Integrity_Report.html`)}
-            ${linkPill("Security &amp; RBAC", `${liveBase}Security_Report.html`)}
-            ${linkPill("Image CV", `${liveBase}Image_Processing_Report.html`)}
-            ${linkPill("Performance", `${liveBase}Performance_Report.html`)}
-            ${linkPill("RTM CSV", `${liveBase}Requirements_Traceability_Matrix.csv`)}
+            ${rawLiveUrl ? linkPill("Live Reports Hub", liveBase, "amber") : ""}
+            ${rawLiveUrl ? linkPill("Custom QA Report", customPrefix, "amber") : ""}
+            ${linkPill("Allure Interactive Report", allureHref, "sky")}
+            ${linkPill("AI &amp; ONNX", `${customPrefix}AI_Model_Validation_Report.html`)}
+            ${linkPill("Privacy P0", `${customPrefix}Privacy_Validation_Report.html`)}
+            ${linkPill("Evidence SHA-256", `${customPrefix}Evidence_Integrity_Report.html`)}
+            ${linkPill("Security &amp; RBAC", `${customPrefix}Security_Report.html`)}
+            ${linkPill("Image CV", `${customPrefix}Image_Processing_Report.html`)}
+            ${linkPill("Performance", `${customPrefix}Performance_Report.html`)}
+            ${linkPill("RTM CSV", `${customPrefix}Requirements_Traceability_Matrix.csv`)}
             ${rawRunUrl ? linkPill("GitHub Actions Run", rawRunUrl) : ""}
           </td>
         </tr>

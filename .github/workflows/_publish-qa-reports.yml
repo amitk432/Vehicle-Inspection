@@ -1,0 +1,171 @@
+name: Reusable — Build Dual Reports, Deploy GitHub Pages & Send QA Email
+
+on:
+  workflow_call:
+    inputs:
+      raw_artifact_name:
+        description: Uploaded artifact containing playwright-results.json, allure-results/, etc.
+        type: string
+        required: true
+      suite_slug:
+        description: Short identifier for uploaded report archive (e.g. regression, smoke, nightly)
+        type: string
+        required: true
+      workflow_label:
+        description: Human-readable workflow name shown in Portal & Allure
+        type: string
+        required: true
+      publish_pages:
+        description: Deploy sanitized dual Custom + Allure portal to GitHub Pages
+        type: boolean
+        default: true
+      send_email:
+        description: Send consolidated Gmail QA report after Pages deployment
+        type: boolean
+        default: false
+      test_env:
+        description: Target environment label
+        type: string
+        default: ci
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-dual-reports:
+    name: Build Custom + Allure Reports & Stage Pages Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: automation-testing/package-lock.json
+
+      - name: Install reporting runtime dependencies
+        run: cd automation-testing && npm ci --no-audit --no-fund
+
+      - name: Download raw test results & Allure raw files
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.raw_artifact_name }}
+          path: automation-testing/reports
+
+      - name: Generate Custom Report, Allure Report & Dual GitHub Pages Portal
+        uses: ./.github/actions/generate-qa-reports
+        with:
+          build_version: "#${{ github.run_number }}"
+          deployment_id: ${{ inputs.suite_slug }}-${{ github.run_id }}
+          workflow_label: ${{ inputs.workflow_label }}
+          live_report_url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          require_allure: "true"
+
+      - name: Upload sanitized dual QA reports archive
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-reports-${{ inputs.suite_slug }}-${{ github.run_id }}
+          path: |
+            automation-testing/reports/*.html
+            automation-testing/reports/*.csv
+            automation-testing/reports/*.json
+            automation-testing/reports/*.xml
+            automation-testing/reports/charts
+            automation-testing/reports/allure-html
+            automation-testing/reports/visual-diffs
+          retention-days: 30
+
+      - name: Upload dual Custom + Allure GitHub Pages artifact
+        if: ${{ inputs.publish_pages }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: automation-testing/reports/pages-site
+
+  deploy-github-pages:
+    name: Deploy Custom + Allure Portal to GitHub Pages
+    needs: build-dual-reports
+    if: ${{ inputs.publish_pages && needs.build-dual-reports.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages-deploy
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Custom + Allure Portal to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  send-qa-email:
+    name: Dispatch Gmail QA Report with Dual Live Portal Links
+    needs: [build-dual-reports, deploy-github-pages]
+    if: ${{ inputs.send_email && always() && !cancelled() && needs.build-dual-reports.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: automation-testing/package-lock.json
+
+      - name: Install reporting runtime dependencies
+        run: cd automation-testing && npm ci --no-audit --no-fund
+
+      - name: Download sanitized dual QA reports archive
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: qa-reports-${{ inputs.suite_slug }}-${{ github.run_id }}
+          path: automation-testing/reports
+
+      - name: Render email summary with live Portal, Custom & Allure links and send via Gmail SMTP
+        env:
+          TEST_ENV: ${{ inputs.test_env }}
+          BUILD_VERSION: "#${{ github.run_number }}"
+          DEPLOYMENT_ID: ${{ inputs.suite_slug }}-${{ github.run_id }}
+          GITHUB_WORKFLOW: ${{ inputs.workflow_label }}
+          QA_REPORT_ENABLED: "true"
+          QA_SMTP_HOST: smtp.gmail.com
+          QA_SMTP_PORT: "587"
+          QA_SMTP_USE_TLS: "true"
+          QA_REPORT_TIMEZONE: Asia/Kolkata
+          QA_REPORT_SENDER_NAME: "Vehicle Inspection AI | Quality Engineering"
+          QA_REPORT_MAX_ATTACHMENT_MB: "15"
+          QA_LIVE_REPORT_URL: ${{ needs.deploy-github-pages.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          QA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          QA_GMAIL_ADDRESS: ${{ secrets.QA_GMAIL_ADDRESS }}
+          QA_GMAIL_APP_PASSWORD: ${{ secrets.QA_GMAIL_APP_PASSWORD }}
+          QA_REPORT_RECIPIENTS: ${{ secrets.QA_REPORT_RECIPIENTS }}
+          QA_REPORT_CC: ${{ secrets.QA_REPORT_CC }}
+          QA_REPORT_BCC: ${{ secrets.QA_REPORT_BCC }}
+        run: |
+          cd automation-testing
+          npm run report:generate -- --skip-allure
+          npm run email:preview
+          npm run email:send
+
+      - name: Upload Gmail delivery status receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-email-receipt-${{ inputs.suite_slug }}-${{ github.run_id }}
+          path: |
+            automation-testing/reports/Test_Execution_Summary.html
+            automation-testing/reports/email_delivery_status.json
+          retention-days: 30

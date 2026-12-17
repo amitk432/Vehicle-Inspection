@@ -14,11 +14,13 @@ concurrency:
 
 jobs:
   static-and-app-unit:
-    name: Static Analysis, App Unit Tests, Build & Headless P0 Contracts
+    name: Secrets, Static Analysis, App Unit Tests, Build & Dual PR Reports
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -30,6 +32,13 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             automation-testing/package-lock.json
+
+      - name: Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          config-path: automation-testing/security/.gitleaks.toml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup backend application runtime & run platform pytest + ruff
         run: |
@@ -69,13 +78,24 @@ jobs:
           cd automation-testing
           npx playwright test tests/smoke/studio-smoke.spec.ts tests/evidence_integrity tests/privacy tests/approval tests/authorization/rbac-ui-api.spec.ts tests/api/openapi-contracts.spec.ts --grep-invert "@ui"
 
-      - name: Upload sanitized P0 reports
+      - name: Build Custom + Allure PR Preview Reports (never deploys PR code to live Pages)
+        if: always() && !cancelled()
+        uses: ./.github/actions/generate-qa-reports
+        with:
+          build_version: PR-#${{ github.event.pull_request.number || github.run_number }}
+          deployment_id: pr-${{ github.run_id }}
+          workflow_label: PR Quality Gate
+          live_report_url: ""
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          require_allure: "true"
+
+      - name: Upload sanitized PR Custom + Allure report bundle
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-p0-reports-${{ github.run_id }}
+          name: pr-dual-reports-${{ github.run_id }}
           path: |
+            automation-testing/reports/pages-site
             automation-testing/reports/playwright-junit.xml
-            automation-testing/reports/playwright-results.json
             automation-testing/reports/api-coverage.json
           retention-days: 14

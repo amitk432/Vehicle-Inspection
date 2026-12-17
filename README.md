@@ -2,7 +2,7 @@
 
 Private, on-premise, AI-assisted exterior vehicle inspection studio for automotive service centres. Designed to run locally on Apple Silicon (M2 8 GiB) or in CPU-only Docker containers, combining local ONNX vision models, optional plate-redacted NVIDIA NIM vision analysis, an interactive 3D body-type viewer, and mandatory human inspector approval before issuing immutable reports.
 
-[Documentation Index](docs/README.md) · [PRD v2.0](docs/product/PRD.md) · [Architecture](docs/engineering/ARCHITECTURE.md) · [Implementation Status](docs/implementation-status.md) · [Test Results](docs/reports/test-results.md)
+[Documentation Index](docs/README.md) · [PRD v2.0](docs/product/PRD.md) · [Architecture](docs/engineering/ARCHITECTURE.md) · [Implementation Status](docs/implementation-status.md) · [Test Results](docs/reports/test-results.md) · [Live QA Reports Hub](https://amitk432.github.io/Vehicle-Inspection/) ([Custom](https://amitk432.github.io/Vehicle-Inspection/custom/) · [Allure](https://amitk432.github.io/Vehicle-Inspection/allure/))
 
 ---
 

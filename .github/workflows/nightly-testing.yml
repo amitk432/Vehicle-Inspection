@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "30 20 * * *"
   workflow_dispatch:
+    inputs:
+      publish_pages:
+        description: Update separate Custom + Allure reports on GitHub Pages
+        type: boolean
+        default: true
+      send_email:
+        description: Send Gmail QA report email
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -51,20 +60,33 @@ jobs:
           cd automation-testing
           npx playwright test tests/reliability tests/visual tests/responsive tests/accessibility tests/performance tests/e2e
 
-      - name: Generate unified nightly QA report & dry-run EML
-        if: always()
-        run: cd automation-testing && npm run report:generate -- --email-dry-run
-
-      - name: Upload sanitized nightly QA bundle
-        if: always()
+      - name: Upload raw nightly results
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: nightly-qa-${{ github.run_id }}
+          name: raw-nightly-${{ github.run_id }}
           path: |
-            automation-testing/reports/*.html
-            automation-testing/reports/*.csv
-            automation-testing/reports/*.json
-            automation-testing/reports/*.xml
-            automation-testing/reports/charts
+            automation-testing/reports/playwright-results.json
+            automation-testing/reports/playwright-junit.xml
+            automation-testing/reports/performance-metrics.json
+            automation-testing/reports/allure-results
             automation-testing/reports/visual-diffs
-          retention-days: 30
+          retention-days: 14
+
+  publish-dual-reports:
+    needs: [nightly-suite]
+    if: always() && !cancelled()
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_publish-qa-reports.yml
+    with:
+      raw_artifact_name: raw-nightly-${{ github.run_id }}
+      suite_slug: nightly
+      workflow_label: Nightly Deep Validation
+      publish_pages: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_pages != false }}
+      send_email: ${{ github.event_name != 'workflow_dispatch' || inputs.send_email != false }}
+      test_env: ci
+    secrets: inherit

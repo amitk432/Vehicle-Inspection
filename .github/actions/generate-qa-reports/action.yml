@@ -1,0 +1,64 @@
+name: Generate Dual Custom & Allure QA Reports
+description: Installs Allure CLI (if needed), generates Custom Studio Dusk HTML/CSV/RTM/PNG reports, syncs Allure history trends, builds Allure HTML, and prepares the dual GitHub Pages site bundle.
+
+inputs:
+  build_version:
+    description: Build number or version label
+    required: true
+  deployment_id:
+    description: Deployment/run identifier
+    required: true
+  workflow_label:
+    description: Friendly workflow name shown in Portal and Allure
+    required: true
+  live_report_url:
+    description: Base GitHub Pages URL (trailing slash)
+    required: false
+    default: ""
+  run_url:
+    description: GitHub Actions run URL
+    required: false
+    default: ""
+  require_allure:
+    description: Fail if Allure CLI report cannot be generated
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Java 17 for Allure CLI
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: "17"
+
+    - name: Install Allure CLI 2.32.2
+      shell: bash
+      run: |
+        if ! command -v allure >/dev/null 2>&1; then
+          curl -fsSL https://github.com/allure-framework/allure2/releases/download/2.32.2/allure-2.32.2.tgz -o /tmp/allure.tgz
+          sudo tar -xzf /tmp/allure.tgz -C /opt
+          sudo ln -sf /opt/allure-2.32.2/bin/allure /usr/local/bin/allure
+          rm -f /tmp/allure.tgz
+        fi
+        allure --version
+
+    - name: Generate Custom Report, Allure Report (with trend history) & Dual Pages Bundle
+      shell: bash
+      env:
+        TEST_ENV: ci
+        BUILD_VERSION: ${{ inputs.build_version }}
+        DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+        GITHUB_WORKFLOW: ${{ inputs.workflow_label }}
+        QA_LIVE_REPORT_URL: ${{ inputs.live_report_url }}
+        QA_RUN_URL: ${{ inputs.run_url }}
+        QA_ALLURE_HISTORY_URL: ${{ inputs.live_report_url != '' && format('{0}allure/history', inputs.live_report_url) || '' }}
+      run: |
+        cd automation-testing
+        if [ "${{ inputs.require_allure }}" = "true" ]; then
+          npm run report:generate -- --require-allure
+        else
+          npm run report:generate
+        fi
+        npm run email:preview

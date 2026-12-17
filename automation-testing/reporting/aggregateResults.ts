@@ -204,9 +204,9 @@ export function aggregateTestResults(reportsDir = path.join(AUTOMATION_ROOT, "re
   if (privacyFailed) reasons.push("Privacy / Plate redaction gate failed");
   if (passRatePct < 98) reasons.push(`Overall pass rate ${passRatePct}% below 98% gate`);
 
-  const softwareGatesPassed = discovered > 0 && failedP0Count === 0 && !privacyFailed && failed === 0;
+  const softwareGatesPassed = discovered > 0 && executed > 0 && failedP0Count === 0 && !privacyFailed && failed === 0;
   let decision: QualityGateEvaluation["decision"] = "GO";
-  if (discovered === 0) decision = "INCOMPLETE";
+  if (discovered === 0 || executed === 0) decision = "INCOMPLETE";
   else if (!softwareGatesPassed) decision = "NO-GO";
   // Note: Production & Operational Pilot require G1-G4 hardware/client approvals; software CI GO means G0 Engineering Feasibility passed.
 

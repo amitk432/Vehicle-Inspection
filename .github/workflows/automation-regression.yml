@@ -17,7 +17,7 @@ on:
         type: string
         default: ""
       publish_pages:
-        description: Publish sanitized live reports to GitHub Pages
+        description: Deploy separate Custom + Allure reports to GitHub Pages
         type: boolean
         default: true
       send_email:
@@ -75,11 +75,9 @@ jobs:
           npm run typecheck
 
   full-automation-suite:
-    name: Full Playwright E2E, AI/CV, Security & Reports (${{ inputs.browser || 'chromium' }})
+    name: Full Playwright E2E, AI/CV & Security Suite (${{ inputs.browser || 'chromium' }})
     runs-on: ubuntu-latest
     timeout-minutes: 55
-    outputs:
-      suite_outcome: ${{ steps.run-suite.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -93,18 +91,6 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             automation-testing/package-lock.json
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Install Allure CLI 2.32.2
-        run: |
-          curl -fsSL https://github.com/allure-framework/allure2/releases/download/2.32.2/allure-2.32.2.tgz -o /tmp/allure.tgz
-          sudo tar -xzf /tmp/allure.tgz -C /opt
-          sudo ln -sf /opt/allure-2.32.2/bin/allure /usr/local/bin/allure
-          rm -f /tmp/allure.tgz
-          allure --version
 
       - name: Setup backend Python runtime
         run: |
@@ -113,7 +99,6 @@ jobs:
 
       - name: Cache & fetch SHA-256 verified local ONNX weights (excluded from Git & prod packages)
         uses: actions/cache@v4
-        id: cache-models
         with:
           path: models/weights
           key: onnx-models-v1-${{ hashFiles('backend/scripts/fetch_models.py') }}
@@ -129,7 +114,6 @@ jobs:
           npx playwright install --with-deps ${{ inputs.browser || 'chromium' }}
 
       - name: Run full Playwright automation suite (66 specs)
-        id: run-suite
         env:
           CI: "true"
           TEST_ENV: ci
@@ -143,117 +127,34 @@ jobs:
             npx playwright test
           fi
 
-      - name: Generate unified HTML, CSV, RTM, PNG infographics, Allure HTML & Pages site
-        if: always() && !cancelled()
-        env:
-          TEST_ENV: ci
-          BUILD_VERSION: "#${{ github.run_number }}"
-          DEPLOYMENT_ID: ci-${{ github.run_id }}
-          QA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          cd automation-testing
-          npm run report:generate
-          if [ -d reports/allure-results ]; then
-            allure generate reports/allure-results --clean -o reports/allure-html
-          fi
-          npm run pages:prepare
-          npm run email:preview
-
-      - name: Upload sanitized regression reports bundle
+      - name: Upload raw Playwright & Allure test results
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: regression-reports-${{ github.run_id }}
+          name: raw-regression-${{ github.run_id }}
           path: |
-            automation-testing/reports/*.html
-            automation-testing/reports/*.csv
-            automation-testing/reports/*.json
-            automation-testing/reports/*.xml
-            automation-testing/reports/charts
-            automation-testing/reports/allure-html
+            automation-testing/reports/playwright-results.json
+            automation-testing/reports/playwright-junit.xml
+            automation-testing/reports/api-coverage.json
+            automation-testing/reports/performance-metrics.json
+            automation-testing/reports/allure-results
             automation-testing/reports/visual-diffs
-          retention-days: 30
+          retention-days: 14
 
-      - name: Upload sanitized GitHub Pages artifact
-        if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.publish_pages != false)
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: automation-testing/reports/pages-site
-
-  publish-github-pages:
-    name: Publish Live QA & Allure Reports to GitHub Pages
-    needs: [full-automation-suite]
-    if: always() && !cancelled() && needs.full-automation-suite.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || inputs.publish_pages != false)
-    runs-on: ubuntu-latest
+  publish-dual-reports:
+    needs: [app-quality-gates, full-automation-suite]
+    if: always() && !cancelled()
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
-      contents: read
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy sanitized QA reports portal to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-  notify-qa-email:
-    name: Build Consolidated Email with Live Links & Send Gmail QA Report
-    needs: [app-quality-gates, full-automation-suite, publish-github-pages]
-    if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.send_email != false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: automation-testing/package-lock.json
-
-      - name: Install reporting dependencies
-        run: cd automation-testing && npm ci --no-audit --no-fund
-
-      - name: Download sanitized regression reports
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: regression-reports-${{ github.run_id }}
-          path: automation-testing/reports
-
-      - name: Inject live GitHub Pages URLs and dispatch Gmail report
-        env:
-          TEST_ENV: ci
-          BUILD_VERSION: "#${{ github.run_number }}"
-          DEPLOYMENT_ID: ci-${{ github.run_id }}
-          QA_REPORT_ENABLED: "true"
-          QA_SMTP_HOST: smtp.gmail.com
-          QA_SMTP_PORT: "587"
-          QA_SMTP_USE_TLS: "true"
-          QA_REPORT_TIMEZONE: Asia/Kolkata
-          QA_REPORT_SENDER_NAME: "Vehicle Inspection AI | Quality Engineering"
-          QA_REPORT_MAX_ATTACHMENT_MB: "15"
-          QA_LIVE_REPORT_URL: ${{ needs.publish-github-pages.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
-          QA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          QA_GMAIL_ADDRESS: ${{ secrets.QA_GMAIL_ADDRESS }}
-          QA_GMAIL_APP_PASSWORD: ${{ secrets.QA_GMAIL_APP_PASSWORD }}
-          QA_REPORT_RECIPIENTS: ${{ secrets.QA_REPORT_RECIPIENTS }}
-          QA_REPORT_CC: ${{ secrets.QA_REPORT_CC }}
-          QA_REPORT_BCC: ${{ secrets.QA_REPORT_BCC }}
-        run: |
-          cd automation-testing
-          npm run report:generate
-          npm run email:preview
-          npm run email:send
-
-      - name: Upload email delivery status receipt
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: qa-email-receipt-${{ github.run_id }}
-          path: |
-            automation-testing/reports/Test_Execution_Summary.html
-            automation-testing/reports/email_delivery_status.json
-          retention-days: 30
+    uses: ./.github/workflows/_publish-qa-reports.yml
+    with:
+      raw_artifact_name: raw-regression-${{ github.run_id }}
+      suite_slug: regression
+      workflow_label: Main CI/CD Full Suite
+      publish_pages: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_pages != false }}
+      send_email: ${{ github.event_name != 'workflow_dispatch' || inputs.send_email != false }}
+      test_env: ci
+    secrets: inherit

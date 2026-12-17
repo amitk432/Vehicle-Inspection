@@ -1,9 +1,6 @@
 name: Consolidated Deployment QA Report & Gmail Notification
 
 on:
-  workflow_run:
-    workflows: ["Nightly Deep Validation", "Deploy to Authorized Staging"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -17,9 +14,8 @@ permissions:
 
 jobs:
   aggregate-and-email:
-    name: Sanitize, Build Consolidated Report & Dispatch Gmail Summary
+    name: Build Consolidated Custom + Allure Report & Dispatch Gmail Summary
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.pull_requests[0] == null }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -32,15 +28,7 @@ jobs:
       - name: Install reporting runtime dependencies
         run: cd automation-testing && npm ci --no-audit --no-fund
 
-      - name: Download triggering workflow sanitized artifacts (if present)
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          path: automation-testing/reports
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate unified summary HTML, CSVs, RTM, charts & send Gmail report
+      - name: Generate Custom + Allure reports & send Gmail report
         env:
           QA_REPORT_ENABLED: "true"
           QA_SMTP_HOST: smtp.gmail.com
@@ -51,14 +39,14 @@ jobs:
           QA_REPORT_MAX_ATTACHMENT_MB: "15"
           QA_DRY_RUN: ${{ inputs.dry_run == true && '1' || '0' }}
           QA_LIVE_REPORT_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-          QA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id || github.run_id }}
+          QA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           QA_GMAIL_ADDRESS: ${{ secrets.QA_GMAIL_ADDRESS }}
           QA_GMAIL_APP_PASSWORD: ${{ secrets.QA_GMAIL_APP_PASSWORD }}
           QA_REPORT_RECIPIENTS: ${{ secrets.QA_REPORT_RECIPIENTS }}
           QA_REPORT_CC: ${{ secrets.QA_REPORT_CC }}
           QA_REPORT_BCC: ${{ secrets.QA_REPORT_BCC }}
           BUILD_VERSION: "#${{ github.run_number }}"
-          DEPLOYMENT_ID: monitor-${{ github.run_id }}
+          DEPLOYMENT_ID: manual-${{ github.run_id }}
         run: |
           cd automation-testing
           npm run report:generate
@@ -74,7 +62,6 @@ jobs:
         with:
           name: qa-email-report-${{ github.run_id }}
           path: |
-            automation-testing/reports/Test_Execution_Summary.html
+            automation-testing/reports/pages-site
             automation-testing/reports/email_delivery_status.json
-            automation-testing/reports/Requirements_Traceability_Matrix.csv
           retention-days: 30

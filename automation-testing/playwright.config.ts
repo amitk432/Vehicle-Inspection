@@ -1,6 +1,7 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { resolveBrowserProfile } from "./config/browser_config";
+import { ALLURE_CATEGORIES, createStudioAllureListener } from "./reporting/allureIntegration";
 
 const profile = resolveBrowserProfile();
 
@@ -51,7 +52,14 @@ export default defineConfig({
     ["html", { open: "never", outputFolder: "reports/playwright-html" }],
     ["json", { outputFile: "reports/playwright-results.json" }],
     ["junit", { outputFile: "reports/playwright-junit.xml" }],
-    ["allure-playwright", { resultsDir: "reports/allure-results" }],
+    [
+      "allure-playwright",
+      {
+        resultsDir: "reports/allure-results",
+        categories: ALLURE_CATEGORIES,
+        listeners: [createStudioAllureListener()],
+      },
+    ],
   ],
   use: {
     baseURL: process.env.BASE_URL ?? "http://127.0.0.1:3188",

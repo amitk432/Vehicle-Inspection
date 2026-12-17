@@ -96,7 +96,8 @@ export async function dispatchQaReportEmail(opts: EmailSendOptions): Promise<{
   const rawHtml = fs.readFileSync(opts.summaryHtmlPath, "utf8");
   // Convert relative browser chart image tags to inline CID references for Gmail & email clients
   const html = rawHtml.replace(/src="charts\/([a-zA-Z0-9_-]+)\.png"/g, 'src="cid:$1"');
-  const liveUrl = (process.env.QA_LIVE_REPORT_URL ?? "").trim();
+  const rawLive = (process.env.QA_LIVE_REPORT_URL ?? "").trim();
+  const liveUrl = rawLive ? (rawLive.endsWith("/") ? rawLive : `${rawLive}/`) : "";
   const runUrl = (process.env.QA_RUN_URL ?? "").trim();
   const textFallback = [
     subject,
@@ -104,8 +105,9 @@ export async function dispatchQaReportEmail(opts: EmailSendOptions): Promise<{
     `Executed: ${opts.data.totals.executed}/${opts.data.totals.discovered} | Passed: ${opts.data.totals.passed} | Failed: ${opts.data.totals.failed} | Pass Rate: ${opts.data.totals.passRatePct}%`,
     `Gate Decision: ${opts.data.qualityGate.decision}`,
     `Timestamp: ${opts.data.executedAtIst}`,
-    liveUrl ? `Live GitHub Pages Report: ${liveUrl}` : "",
-    liveUrl ? `Allure Interactive Report: ${liveUrl.endsWith("/") ? liveUrl : `${liveUrl}/`}allure/` : "",
+    liveUrl ? `Live Reports Hub: ${liveUrl}` : "",
+    liveUrl ? `Custom QA Report: ${liveUrl}custom/` : "",
+    liveUrl ? `Allure Interactive Report: ${liveUrl}allure/` : "",
     runUrl ? `GitHub Actions Run: ${runUrl}` : "",
     omitted.length ? `Omitted over-budget attachments: ${omitted.map((x) => path.basename(x)).join(", ")}` : "",
   ]

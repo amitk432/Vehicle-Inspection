@@ -8,6 +8,14 @@ on:
         type: choice
         options: [chromium, firefox, webkit]
         default: chromium
+      publish_pages:
+        description: Update separate Custom + Allure reports on GitHub Pages
+        type: boolean
+        default: true
+      send_email:
+        description: Send Gmail QA report email
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -59,21 +67,32 @@ jobs:
           cd automation-testing
           npx playwright test tests/smoke tests/sanity tests/authentication tests/evidence_integrity tests/privacy tests/approval tests/deployment
 
-      - name: Generate consolidated reports & dry-run email preview
-        if: always()
-        run: |
-          cd automation-testing
-          npm run report:generate -- --email-dry-run
-
-      - name: Upload sanitized test reports
-        if: always()
+      - name: Upload raw smoke results
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-reports-${{ github.run_id }}
+          name: raw-smoke-${{ github.run_id }}
           path: |
-            automation-testing/reports/Test_Execution_Summary.html
-            automation-testing/reports/Test_Execution_Results.csv
-            automation-testing/reports/Requirements_Traceability_Matrix.csv
+            automation-testing/reports/playwright-results.json
             automation-testing/reports/playwright-junit.xml
+            automation-testing/reports/api-coverage.json
             automation-testing/reports/allure-results
           retention-days: 14
+
+  publish-dual-reports:
+    needs: [smoke-e2e]
+    if: always() && !cancelled()
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_publish-qa-reports.yml
+    with:
+      raw_artifact_name: raw-smoke-${{ github.run_id }}
+      suite_slug: smoke
+      workflow_label: Automation Smoke Suite
+      publish_pages: ${{ inputs.publish_pages != false }}
+      send_email: ${{ inputs.send_email == true }}
+      test_env: ci
+    secrets: inherit

@@ -107,7 +107,6 @@ test-all:
 
 report-generate:
 	$(TSX) reporting/runPipeline.ts
-	@if command -v allure >/dev/null 2>&1 && [ -d reports/allure-results ]; then allure generate reports/allure-results --clean -o reports/allure-html; fi
 
 report-open:
 	allure open reports/allure-html

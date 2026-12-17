@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{PROJECT_NAME}} — Live QA &amp; Allure Reports Hub</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #110d0b;
+      --surface: #1b1613;
+      --surface-2: #241d19;
+      --border: #433730;
+      --highlight: #665549;
+      --text: #f7f3ee;
+      --muted: #b8afa6;
+      --amber: #f2c26b;
+      --orange: #f2862b;
+      --emerald: #3fcf7f;
+      --sky: #6f8fce;
+      --red: #ec4647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(55% 45% at 10% 5%, rgba(242, 134, 43, 0.16), transparent 70%),
+        radial-gradient(50% 45% at 90% 10%, rgba(111, 143, 206, 0.15), transparent 70%);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .glass {
+      background: linear-gradient(155deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015) 50%, rgba(0,0,0,0.22));
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 1px solid var(--highlight);
+      border-radius: 22px;
+      padding: 24px 28px;
+    }
+    .hero { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+    h1 { margin: 6px 0 10px; font-size: 28px; color: #fff; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+      border-radius: 999px; background: #261f1b; border: 1px solid #4a3e37; color: var(--text); font-weight: 600;
+    }
+    .gate-badge {
+      padding: 10px 22px; border-radius: 999px; font-size: 16px; font-weight: 800;
+      background: {{GATE_COLOR}}; color: #0e120f; letter-spacing: 0.04em; text-align: center;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-top: 1px solid var(--highlight); border-radius: 16px; padding: 16px; text-align: center; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    .portals { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+    .portal-card { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .portal-card h2 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+    .portal-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 700; text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #f2c26b, #f2862b); color: #110d0b; }
+    .btn-allure { background: linear-gradient(135deg, #6f8fce, #4e73be); color: #ffffff; }
+    .btn-ghost { background: #261f1b; border: 1px solid #4a3e37; color: var(--text); padding: 8px 13px; border-radius: 999px; font-size: 12px; text-decoration: none; font-weight: 600; }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+    .quick-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preview-img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); display: block; }
+    .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--amber); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="glass hero">
+      <div>
+        <div class="eyebrow">VEHICLE INSPECTION AI · STUDIO v2.0 QUALITY PORTAL</div>
+        <h1>{{PROJECT_NAME}} — Live QA Reports Hub</h1>
+        <div class="meta">
+          <span class="pill">Workflow: {{WORKFLOW_NAME}}</span>
+          <span class="pill">Env: {{ENVIRONMENT}}</span>
+          <span class="pill">Build: {{BUILD_VERSION}}</span>
+          <span class="pill">Branch: {{BRANCH}}</span>
+          <span class="pill">Commit: <code>{{COMMIT_SHA}}</code></span>
+        </div>
+      </div>
+      <div>
+        <div class="gate-badge">GATE: {{GATE_DECISION}}</div>
+        <div style="margin-top:8px;font-size:12px;color:var(--muted);text-align:right;">{{TIMESTAMP_IST}}</div>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Executed</div><div class="kpi-val">{{TOTAL_EXECUTED}} / {{TOTAL_DISCOVERED}}</div></div>
+      <div class="kpi" style="border-color:#266041;background:#13251c;"><div class="kpi-label" style="color:#7ef0ae;">Passed</div><div class="kpi-val" style="color:var(--emerald);">{{PASSED}}</div></div>
+      <div class="kpi" style="border-color:{{FAILED_CARD_BORDER}};background:{{FAILED_CARD_BG}};"><div class="kpi-label" style="color:#fca5a5;">Failed</div><div class="kpi-val" style="color:#ff8080;">{{FAILED}}</div></div>
+      <div class="kpi"><div class="kpi-label" style="color:#ffd479;">Skipped</div><div class="kpi-val" style="color:var(--amber);">{{SKIPPED}}</div></div>
+      <div class="kpi" style="border-color:#324f7c;background:#172235;"><div class="kpi-label" style="color:#a9c6ff;">Pass Rate</div><div class="kpi-val" style="color:#93c5fd;">{{PASS_RATE}}%</div></div>
+      <div class="kpi"><div class="kpi-label">Duration</div><div class="kpi-val" style="color:var(--orange);">{{DURATION_SEC}}s</div></div>
+    </section>
+
+    <section class="portals">
+      <div class="glass portal-card">
+        <div>
+          <div class="eyebrow">CUSTOM REPORT · STUDIO DUSK ENGINEERING</div>
+          <h2>Custom QA Engineering Report</h2>
+          <p>Executive release gate dashboard, P0 safety pillars (privacy, SHA-256 evidence, approval), Read-API P95 telemetry, ONNX governance notes, domain HTML breakouts, infographics, and downloadable CSV / RTM matrices.</p>
+          <div class="quick-list" style="margin-top:16px;">
+            <a class="btn-ghost" href="./custom/AI_Model_Validation_Report.html">AI &amp; ONNX</a>
+            <a class="btn-ghost" href="./custom/Privacy_Validation_Report.html">Privacy P0</a>
+            <a class="btn-ghost" href="./custom/Evidence_Integrity_Report.html">Evidence SHA-256</a>
+            <a class="btn-ghost" href="./custom/Security_Report.html">Security &amp; RBAC</a>
+            <a class="btn-ghost" href="./custom/Image_Processing_Report.html">Image CV</a>
+            <a class="btn-ghost" href="./custom/Performance_Report.html">Performance</a>
+            <a class="btn-ghost" href="./custom/Requirements_Traceability_Matrix.csv">RTM CSV</a>
+            <a class="btn-ghost" href="./custom/Test_Execution_Results.csv">Results CSV</a>
+          </div>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="./custom/">Open Custom Report &rarr;</a>
+          <span style="margin-left:10px;font-size:12px;color:var(--muted);">Path: <code>/custom/</code></span>
+        </div>
+      </div>
+
+      <div class="glass portal-card">
+        <div>
+          <div class="eyebrow" style="color:var(--sky);">ALLURE REPORT · INTERACTIVE ANALYTICS</div>
+          <h2>Allure Interactive Test Report</h2>
+          <p>Full interactive Allure 2 report with epic/feature/story behaviors, Playwright step timelines, severity classification (Blocker/Critical/Normal), failure categorization, and synced historical build trends.</p>
+          <div class="quick-list" style="margin-top:16px;">
+            <a class="btn-ghost" href="./allure/#behaviors">Behaviors</a>
+            <a class="btn-ghost" href="./allure/#suites">Suites</a>
+            <a class="btn-ghost" href="./allure/#graphs">Trends &amp; Graphs</a>
+            <a class="btn-ghost" href="./allure/#timeline">Timeline</a>
+            <a class="btn-ghost" href="./allure/#categories">Categories</a>
+            <span class="pill" style="font-size:11.5px;">{{ALLURE_STATUS_LABEL}}</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn btn-allure" href="./allure/">Open Allure Report &rarr;</a>
+          <span style="margin-left:10px;font-size:12px;color:var(--muted);">Path: <code>/allure/</code></span>
+        </div>
+      </div>
+    </section>
+
+    {{PREVIEW_INFOGRAPHIC_BLOCK}}
+
+    <footer class="glass footer">
+      <div>Updated automatically on every trusted CI test run · Run ID: <code>{{RUN_ID}}</code> {{RUN_LINK_INLINE}}</div>
+      <div>{{TIMESTAMP_IST}} · Public GitHub Pages Artifact (Zero raw vehicle photos or secrets)</div>
+    </footer>
+  </div>
+</body>
+</html>

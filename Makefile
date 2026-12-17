@@ -84,7 +84,7 @@ qa-all:
 	$(MAKE) -C automation-testing test-all
 
 qa-report:
-	cd automation-testing && npm run report:generate && allure generate reports/allure-results --clean -o reports/allure-html
+	cd automation-testing && npm run report:generate
 
 qa-email-preview:
 	cd automation-testing && npm run email:preview

@@ -4,9 +4,11 @@ import { REPO_ROOT } from "../../src/core/environmentGuard";
 import { expect, test } from "../../src/fixtures/studioFixture";
 import { tagCase } from "../../src/core/testMeta";
 import { aggregateTestResults, type ConsolidatedReportData } from "../../reporting/aggregateResults";
+import { prepareAllureResultsMetadata } from "../../reporting/allureIntegration";
 import { generateStaticCharts } from "../../reporting/generateCharts";
 import { generateRtmAndMatrices } from "../../reporting/generateRtm";
 import { generateAllReports } from "../../reporting/generateSummary";
+import { preparePagesSite } from "../../reporting/preparePagesSite";
 import { buildEmailSubject, dispatchQaReportEmail, selectBudgetedAttachments } from "../../reporting/sendEmail";
 import { assertAttachmentsSafe, sanitizeText } from "../../reporting/sanitizeArtifacts";
 
@@ -75,10 +77,20 @@ test.describe("Quality Reporting, Sanitization & Gmail Dispatch Pipeline", () =>
         generateRtmAndMatrices(sample, tmpDir);
         const charts = await generateStaticCharts(sample, path.join(tmpDir, "charts"));
         const { summaryHtmlPath, generatedFiles } = generateAllReports(sample, tmpDir, charts);
+        prepareAllureResultsMetadata(sample, path.join(tmpDir, "allure-results"));
+        const siteDir = preparePagesSite(tmpDir, sample);
 
         expect(fs.existsSync(summaryHtmlPath)).toBe(true);
         expect(fs.existsSync(path.join(tmpDir, "Requirements_Traceability_Matrix.csv"))).toBe(true);
         expect(fs.existsSync(charts.suiteChartPng)).toBe(true);
+        expect(fs.existsSync(path.join(tmpDir, "allure-results", "environment.properties"))).toBe(true);
+        expect(fs.existsSync(path.join(tmpDir, "allure-results", "categories.json"))).toBe(true);
+        expect(fs.existsSync(path.join(tmpDir, "allure-results", "executor.json"))).toBe(true);
+        expect(fs.existsSync(path.join(siteDir, "index.html"))).toBe(true);
+        expect(fs.existsSync(path.join(siteDir, "custom", "index.html"))).toBe(true);
+        expect(fs.existsSync(path.join(siteDir, "allure", "index.html"))).toBe(true);
+        expect(fs.existsSync(path.join(siteDir, "custom-report", "index.html"))).toBe(true);
+        expect(fs.existsSync(path.join(siteDir, "allure-report", "index.html"))).toBe(true);
 
         const html = fs.readFileSync(summaryHtmlPath, "utf8");
         expect(html).not.toContain("nvapi-leaktestsecret999");
