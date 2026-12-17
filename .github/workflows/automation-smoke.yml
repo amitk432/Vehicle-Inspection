@@ -1,0 +1,79 @@
+name: Automation Smoke Suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser engine
+        type: choice
+        options: [chromium, firefox, webkit]
+        default: chromium
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-e2e:
+    name: Playwright Smoke & Safety Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            automation-testing/package-lock.json
+
+      - name: Install application & automation runtimes
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -r backend/requirements.txt
+          npm --prefix frontend ci --no-audit --no-fund
+          cd automation-testing && npm ci --no-audit --no-fund && npx playwright install --with-deps ${{ inputs.browser || 'chromium' }}
+
+      - name: Cache & fetch approved SHA-256 ONNX weights
+        uses: actions/cache@v4
+        with:
+          path: models/weights
+          key: onnx-models-v1-${{ hashFiles('backend/scripts/fetch_models.py') }}
+      - run: backend/.venv/bin/python backend/scripts/fetch_models.py
+
+      - name: Run Smoke, Sanity & Mandatory P0 Suites
+        env:
+          CI: "true"
+          TEST_ENV: ci
+          BROWSER: ${{ inputs.browser || 'chromium' }}
+          HEADLESS: "true"
+        run: |
+          cd automation-testing
+          npx playwright test tests/smoke tests/sanity tests/authentication tests/evidence_integrity tests/privacy tests/approval tests/deployment
+
+      - name: Generate consolidated reports & dry-run email preview
+        if: always()
+        run: |
+          cd automation-testing
+          npm run report:generate -- --email-dry-run
+
+      - name: Upload sanitized test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-reports-${{ github.run_id }}
+          path: |
+            automation-testing/reports/Test_Execution_Summary.html
+            automation-testing/reports/Test_Execution_Results.csv
+            automation-testing/reports/Requirements_Traceability_Matrix.csv
+            automation-testing/reports/playwright-junit.xml
+            automation-testing/reports/allure-results
+          retention-days: 14

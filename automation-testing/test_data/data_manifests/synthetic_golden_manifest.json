@@ -1,0 +1,60 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_at": "2026-12-17",
+  "classification": "SYNTHETIC_AND_AUTHORIZED_FIXTURES_ONLY",
+  "notes": "Contains strictly deterministic synthetic vehicle graphics rendered via sharp SVG rasterization. Zero real customer photos, zero real license plates, zero QCD Images.",
+  "splits": {
+    "vehicle_disjoint_policy": "Each synthetic vehicle ID belongs exclusively to one split (train | val | test) so burst frames never leak across splits.",
+    "records": [
+      {
+        "fixture_id": "SYN-VEH-001-FL",
+        "vehicle_id": "SYN-VEH-001",
+        "split": "test",
+        "camera_view": "FrontLeft",
+        "plate_text": "MH12AB1234",
+        "expected_damage": ["scratch"],
+        "ground_truth_status": "synthetic_pipeline_oracle",
+        "license": "CC0-1.0 (synthetic generator)",
+        "authorization": "internal-qa-synthetic",
+        "applicable_test_ids": ["TC-E2E-001", "TC-INGEST-001", "TC-PRIV-001"]
+      },
+      {
+        "fixture_id": "SYN-VEH-002-Clean",
+        "vehicle_id": "SYN-VEH-002",
+        "split": "test",
+        "camera_view": "FrontRight",
+        "plate_text": "KA01CD5678",
+        "expected_damage": [],
+        "ground_truth_status": "synthetic_pipeline_oracle",
+        "license": "CC0-1.0 (synthetic generator)",
+        "authorization": "internal-qa-synthetic",
+        "applicable_test_ids": ["TC-E2E-002", "TC-APPROVAL-002"]
+      },
+      {
+        "fixture_id": "SYN-VEH-003-Reflect",
+        "vehicle_id": "SYN-VEH-003",
+        "split": "val",
+        "camera_view": "RearRight",
+        "plate_text": "DL09EF4321",
+        "expected_damage": [],
+        "expected_false_positive_screen": "reflection",
+        "ground_truth_status": "synthetic_pipeline_oracle",
+        "license": "CC0-1.0 (synthetic generator)",
+        "authorization": "internal-qa-synthetic",
+        "applicable_test_ids": ["TC-E2E-005", "TC-AI-SCREEN-001"]
+      },
+      {
+        "fixture_id": "SYN-VEH-004-Blur",
+        "vehicle_id": "SYN-VEH-004",
+        "split": "test",
+        "camera_view": "Rear",
+        "plate_text": "UNREADABLE",
+        "expected_damage": [],
+        "ground_truth_status": "synthetic_quality_oracle",
+        "license": "CC0-1.0 (synthetic generator)",
+        "authorization": "internal-qa-synthetic",
+        "applicable_test_ids": ["TC-IMG-001", "TC-E2E-004"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+name: CI Quality Gates (Pull Requests)
+
+on:
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-and-app-unit:
+    name: Static Analysis, App Unit Tests, Build & Headless P0 Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            automation-testing/package-lock.json
+
+      - name: Setup backend application runtime & run pytest + ruff
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+          cd backend
+          .venv/bin/ruff check app tests scripts ../scripts
+          .venv/bin/python -m pytest -q
+
+      - name: Cache & verify ONNX model fixtures
+        uses: actions/cache@v4
+        with:
+          path: models/weights
+          key: onnx-models-v1-${{ hashFiles('backend/scripts/fetch_models.py') }}
+      - run: backend/.venv/bin/python backend/scripts/fetch_models.py
+
+      - name: Frontend lint, typecheck, Vitest & build
+        run: |
+          npm --prefix frontend ci --no-audit --no-fund
+          npm --prefix frontend run lint
+          npm --prefix frontend run typecheck
+          npm --prefix frontend test
+          npm --prefix frontend run build
+
+      - name: Automation TypeScript typecheck & ESLint
+        run: |
+          cd automation-testing
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+
+      - name: Run headless API Contracts, Evidence, Privacy, Approval & Governance Gates
+        env:
+          CI: "true"
+          TEST_ENV: ci
+        run: |
+          cd automation-testing
+          npx playwright test tests/smoke/studio-smoke.spec.ts tests/evidence_integrity tests/privacy tests/approval tests/authorization/rbac-ui-api.spec.ts tests/api/openapi-contracts.spec.ts --grep-invert "@ui"
+
+      - name: Upload sanitized P0 reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-p0-reports-${{ github.run_id }}
+          path: |
+            automation-testing/reports/playwright-junit.xml
+            automation-testing/reports/playwright-results.json
+            automation-testing/reports/api-coverage.json
+          retention-days: 14

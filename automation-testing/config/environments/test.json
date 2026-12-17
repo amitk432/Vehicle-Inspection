@@ -1,0 +1,13 @@
+{
+  "name": "test",
+  "apiUrl": "http://127.0.0.1:8188",
+  "webUrl": "http://127.0.0.1:3188",
+  "managedServer": true,
+  "readOnly": false,
+  "allowDestructiveTestData": true,
+  "timeouts": {
+    "actionMs": 15000,
+    "navigationMs": 30000,
+    "workerJobMs": 90000
+  }
+}

@@ -1,0 +1,69 @@
+name: Docker Image Build & Packaging Gate
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "backend/Dockerfile"
+      - "frontend/Dockerfile"
+      - "docker-compose.yml"
+      - "automation-testing/docker-compose.test.yml"
+      - "backend/requirements.txt"
+      - "frontend/package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build-and-trivy:
+    name: Build CPU-Only API & Web Images & Verify Clean Packaging
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Validate Docker Compose schemas
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f automation-testing/docker-compose.test.yml config -q
+
+      - name: Verify no restricted eval weights or QCD Images exist in Git / build context
+        run: |
+          ! git ls-files | grep -E '^(QCD Images|data/studio|models/weights/damage-yolo11m)' || (echo "FORBIDDEN: Sensitive assets or restricted eval weights tracked in git" && exit 1)
+
+      - name: Build API image (CPU-only)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: backend/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: vehicle-inspection-api:${{ github.sha }}
+
+      - name: Build Frontend web image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: frontend/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: vehicle-inspection-web:${{ github.sha }}
+
+      - name: Trivy image vulnerability scan (API)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: vehicle-inspection-api:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Trivy image vulnerability scan (Web)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: vehicle-inspection-web:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true

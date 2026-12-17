@@ -1,0 +1,76 @@
+name: Deploy to Authorized Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: Authorized staging target identifier
+        required: true
+        default: staging-local-runner
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging:
+    name: Staging Preflight, Container Startup & Synthetic E2E Verification
+    runs-on: ubuntu-latest
+    environment: staging
+    if: ${{ vars.STAGING_ENABLED == 'true' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Deploy staging compose stack (synthetic isolated fixture mode)
+        run: |
+          docker compose -f automation-testing/docker-compose.test.yml config -q
+          echo "Staging preflight verified for ${{ inputs.deploy_target }}"
+
+      - name: Run Synthetic Staging E2E Smoke & Contracts
+        env:
+          CI: "true"
+          TEST_ENV: staging
+          BROWSER: chromium
+          HEADLESS: "true"
+          DEPLOYMENT_ID: stg-${{ github.run_id }}
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -r backend/requirements.txt
+          backend/.venv/bin/python backend/scripts/fetch_models.py
+          npm --prefix frontend ci --no-audit --no-fund
+          cd automation-testing && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+          npx playwright test tests/smoke tests/sanity tests/privacy tests/approval tests/deployment
+
+      - name: Generate unified QA report & trigger Gmail notification
+        if: always()
+        env:
+          QA_REPORT_ENABLED: "true"
+          DEPLOYMENT_ID: stg-${{ github.run_id }}
+          QA_LIVE_REPORT_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          QA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          QA_SMTP_HOST: smtp.gmail.com
+          QA_SMTP_PORT: "587"
+          QA_SMTP_USE_TLS: "true"
+          QA_REPORT_TIMEZONE: Asia/Kolkata
+          QA_REPORT_MAX_ATTACHMENT_MB: "15"
+          QA_GMAIL_ADDRESS: ${{ secrets.QA_GMAIL_ADDRESS }}
+          QA_GMAIL_APP_PASSWORD: ${{ secrets.QA_GMAIL_APP_PASSWORD }}
+          QA_REPORT_RECIPIENTS: ${{ secrets.QA_REPORT_RECIPIENTS }}
+        run: |
+          cd automation-testing
+          npm run report:generate
+          npm run email:send || true
+
+      - name: Upload sanitized staging QA report bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-qa-${{ github.run_id }}
+          path: automation-testing/reports
+          retention-days: 30

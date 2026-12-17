@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{SUBJECT}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#110d0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f7f3ee;-webkit-font-smoothing:antialiased;">
+  <!-- Full-Width Studio Dusk Glass Wrapper -->
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;background-color:#110d0b;background-image:radial-gradient(60% 45% at 12% 8%,rgba(242,134,43,0.16),transparent 70%),radial-gradient(50% 45% at 88% 15%,rgba(111,143,206,0.14),transparent 70%);padding:16px 14px;">
+    <tr>
+      <td align="center" style="width:100%;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:100%;border-collapse:separate;border-spacing:0;">
+
+          <!-- HERO GLASS CARD -->
+          <tr>
+            <td style="padding:26px 28px;border-radius:22px;background-color:#1e1815;background-image:linear-gradient(155deg,rgba(255,255,255,0.09) 0%,rgba(255,255,255,0.02) 45%,rgba(0,0,0,0.22) 100%);border:1px solid #4a3e37;border-top:1px solid #6b5a4e;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td valign="middle">
+                    <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#f2c26b;font-weight:700;">VEHICLE INSPECTION AI · STUDIO v2.0 QUALITY ENGINEERING</div>
+                    <h1 style="margin:6px 0 8px;font-size:26px;line-height:1.25;color:#ffffff;font-weight:700;">{{PROJECT_NAME}} — Deployment QA Report</h1>
+                    <div style="font-size:13px;color:#d6cdc6;line-height:1.6;">
+                      Environment: <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#2b231f;border:1px solid #4f423a;color:#f7f3ee;font-weight:600;">{{ENVIRONMENT}}</span> &nbsp;
+                      Build: <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#2b231f;border:1px solid #4f423a;color:#f7f3ee;font-weight:600;">{{BUILD_VERSION}}</span> &nbsp;
+                      Branch: <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#2b231f;border:1px solid #4f423a;color:#f7f3ee;font-weight:600;">{{BRANCH}}</span> &nbsp;
+                      Commit: <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#f2c26b;">{{COMMIT_SHA}}</span> &nbsp;
+                      Run ID: <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1;">{{RUN_ID}}</span> &nbsp;
+                      Deploy ID: <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1;">{{DEPLOYMENT_ID}}</span>
+                    </div>
+                  </td>
+                  <td align="right" valign="middle" style="white-space:nowrap;padding-left:16px;">
+                    <div style="display:inline-block;padding:10px 22px;border-radius:999px;background-color:{{GATE_COLOR}};color:#0e120f;font-size:16px;font-weight:800;letter-spacing:0.04em;">GATE: {{GATE_DECISION}}</div>
+                    <div style="margin-top:8px;font-size:12px;color:#b8afa6;">{{TIMESTAMP_IST}}</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr><td style="height:14px;"></td></tr>
+
+          <!-- LIVE PORTAL & REPORT QUICK LINKS -->
+          {{LIVE_LINKS_BLOCK}}
+
+          <!-- 6-CARD EXECUTIVE KPI BENTO GRID -->
+          <tr>
+            <td>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td width="16.6%" style="padding-right:8px;">
+                    <div style="padding:16px 14px;border-radius:16px;background-color:#1c1714;border:1px solid #3c322c;border-top:1px solid #594b42;text-align:center;">
+                      <div style="font-size:11px;color:#b8afa6;text-transform:uppercase;letter-spacing:0.06em;">Executed</div>
+                      <div style="font-size:24px;font-weight:700;color:#ffffff;margin-top:6px;">{{TOTAL_EXECUTED}} / {{TOTAL_DISCOVERED}}</div>
+                    </div>
+                  </td>
+                  <td width="16.6%" style="padding:0 6px;">
+                    <div style="padding:16px 14px;border-radius:16px;background-color:#13251c;border:1px solid #266041;border-top:1px solid #3fcf7f;text-align:center;">
+                      <div style="font-size:11px;color:#7ef0ae;text-transform:uppercase;letter-spacing:0.06em;">Passed</div>
+                      <div style="font-size:24px;font-weight:700;color:#3fcf7f;margin-top:6px;">{{PASSED}}</div>
+                    </div>
+                  </td>
+                  <td width="16.6%" style="padding:0 6px;">
+                    <div style="padding:16px 14px;border-radius:16px;background-color:{{FAILED_CARD_BG}};border:1px solid {{FAILED_CARD_BORDER}};text-align:center;">
+                      <div style="font-size:11px;color:#fca5a5;text-transform:uppercase;letter-spacing:0.06em;">Failed</div>
+                      <div style="font-size:24px;font-weight:700;color:#ff8080;margin-top:6px;">{{FAILED}}</div>
+                    </div>
+                  </td>
+                  <td width="16.6%" style="padding:0 6px;">
+                    <div style="padding:16px 14px;border-radius:16px;background-color:#1c1714;border:1px solid #3c322c;border-top:1px solid #594b42;text-align:center;">
+                      <div style="font-size:11px;color:#ffd479;text-transform:uppercase;letter-spacing:0.06em;">Skipped</div>
+                      <div style="font-size:24px;font-weight:700;color:#f2c26b;margin-top:6px;">{{SKIPPED}}</div>
+                    </div>
+                  </td>
+                  <td width="16.6%" style="padding:0 6px;">
+                    <div style="padding:16px 14px;border-radius:16px;background-color:#172235;border:1px solid #324f7c;border-top:1px solid #6f8fce;text-align:center;">
+                      <div style="font-size:11px;color:#a9c6ff;text-transform:uppercase;letter-spacing:0.06em;">Pass Rate</div>
+                      <div style="font-size:24px;font-weight:700;color:#93c5fd;margin-top:6px;">{{PASS_RATE}}%</div>
+                    </div>
+                  </td>
+                  <td width="17%" style="padding-left:8px;">
+                    <div style="padding:16px 14px;border-radius:16px;background-color:#1c1714;border:1px solid #3c322c;border-top:1px solid #594b42;text-align:center;">
+                      <div style="font-size:11px;color:#b8afa6;text-transform:uppercase;letter-spacing:0.06em;">Duration</div>
+                      <div style="font-size:24px;font-weight:700;color:#f2862b;margin-top:6px;">{{DURATION_SEC}}s</div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr><td style="height:14px;"></td></tr>
+
+          <!-- INFOGRAPHICS PANEL -->
+          {{CHARTS_BLOCK}}
+
+          <!-- TWO-COLUMN DETAILED GOVERNANCE & AI TELEMETRY -->
+          <tr>
+            <td>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <!-- Left Column: Critical Safety & Release Pillars -->
+                  <td width="50%" valign="top" style="padding-right:7px;">
+                    <div style="padding:20px;border-radius:20px;background-color:#1b1613;border:1px solid #3c322c;border-top:1px solid #594b42;">
+                      <h2 style="margin:0 0 12px;font-size:15px;color:#f2c26b;text-transform:uppercase;letter-spacing:0.06em;">Critical Release Safety &amp; Quality Pillars</h2>
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;font-size:12.5px;">
+                        <tr style="background-color:#261f1b;">
+                          <th align="left" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Pillar / Gate Check</th>
+                          <th align="left" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Status</th>
+                          <th align="left" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Evidence Summary</th>
+                        </tr>
+                        {{DOMAIN_PILLARS_ROWS}}
+                      </table>
+                    </div>
+                  </td>
+
+                  <!-- Right Column: Performance Telemetry & AI / ONNX Inventory -->
+                  <td width="50%" valign="top" style="padding-left:7px;">
+                    <div style="padding:20px;border-radius:20px;background-color:#1b1613;border:1px solid #3c322c;border-top:1px solid #594b42;margin-bottom:14px;">
+                      <h2 style="margin:0 0 12px;font-size:15px;color:#6f8fce;text-transform:uppercase;letter-spacing:0.06em;">Read-API Latency &amp; Throughput (M2 Dev Baseline)</h2>
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="7" style="border-collapse:collapse;font-size:12.5px;">
+                        <tr style="background-color:#261f1b;">
+                          <th align="left" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Endpoint</th>
+                          <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">RPS</th>
+                          <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">P50</th>
+                          <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">P95 (SLA &le;500ms)</th>
+                          <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">P99</th>
+                        </tr>
+                        {{PERF_ROWS}}
+                      </table>
+                    </div>
+
+                    <div style="padding:20px;border-radius:20px;background-color:#1b1613;border:1px solid #3c322c;border-top:1px solid #594b42;">
+                      <h2 style="margin:0 0 12px;font-size:15px;color:#3fcf7f;text-transform:uppercase;letter-spacing:0.06em;">AI / CV Governance &amp; Measured Invariants</h2>
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="7" style="border-collapse:collapse;font-size:12.5px;">
+                        {{AI_CV_DETAILS_ROWS}}
+                      </table>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr><td style="height:14px;"></td></tr>
+
+          <!-- FULL MODULE & SUITE EXECUTION MATRIX -->
+          <tr>
+            <td>
+              <div style="padding:22px;border-radius:20px;background-color:#1b1613;border:1px solid #3c322c;border-top:1px solid #594b42;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:12px;">
+                  <tr>
+                    <td><h2 style="margin:0;font-size:15px;color:#f2c26b;text-transform:uppercase;letter-spacing:0.06em;">Complete Module Execution Breakdown</h2></td>
+                    <td align="right" style="font-size:12px;color:#b8afa6;">Completion Rate: <strong style="color:#ffffff;">{{COMPLETION_RATE}}%</strong> &nbsp;|&nbsp; OpenAPI Endpoints: <strong style="color:#6f8fce;">{{OPENAPI_COUNT}}</strong></td>
+                  </tr>
+                </table>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="7" style="border-collapse:collapse;font-size:12.5px;">
+                  <tr style="background-color:#261f1b;">
+                    <th align="left" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Module</th>
+                    <th align="left" style="border-bottom:1px solid #3c322c;color:#cbd5e1;" width="34%">Visual Health</th>
+                    <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Total</th>
+                    <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Passed</th>
+                    <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Failed</th>
+                    <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Skipped</th>
+                    <th align="right" style="border-bottom:1px solid #3c322c;color:#cbd5e1;">Time</th>
+                  </tr>
+                  {{MODULE_ROWS}}
+                </table>
+              </div>
+            </td>
+          </tr>
+
+          <tr><td style="height:14px;"></td></tr>
+
+          <!-- FAILURE ANALYSIS, DEFECT REMEDIATIONS & OFFICIAL RELEASE GATES (G0-G4) -->
+          <tr>
+            <td>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td width="50%" valign="top" style="padding-right:7px;">
+                    <div style="padding:20px;border-radius:20px;background-color:#1b1613;border:1px solid #3c322c;border-top:1px solid #594b42;">
+                      <h2 style="margin:0 0 12px;font-size:15px;color:#f7f3ee;text-transform:uppercase;letter-spacing:0.06em;">Failure Analysis &amp; Security Hygiene</h2>
+                      {{FAILURE_ROWS}}
+                      <div style="margin-top:12px;padding:12px;border-radius:12px;background-color:#14100e;border:1px solid #322a25;font-size:12px;color:#b8afa6;line-height:1.5;">
+                        <strong style="color:#f2c26b;">Privacy &amp; Evidence Guardrail:</strong> No raw vehicle photos, unredacted number plates, customer DBs, or API credentials are attached or logged in QA notifications.
+                      </div>
+                    </div>
+                  </td>
+                  <td width="50%" valign="top" style="padding-left:7px;">
+                    <div style="padding:20px;border-radius:20px;background-color:#1b1613;border:1px solid #3c322c;border-top:1px solid #594b42;">
+                      <h2 style="margin:0 0 12px;font-size:15px;color:#f7f3ee;text-transform:uppercase;letter-spacing:0.06em;">Official Release Gates (G0–G4) &amp; Next Actions</h2>
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:12px;">
+                        <tr><td style="border-bottom:1px solid #2e2621;color:#3fcf7f;font-weight:700;">G0 · Engineering Feasibility</td><td style="border-bottom:1px solid #2e2621;color:#e5ded8;">{{G0_STATUS}} — {{G0_DETAIL}}</td></tr>
+                        <tr><td style="border-bottom:1px solid #2e2621;color:#f2a600;font-weight:700;">G1 · Data Readiness</td><td style="border-bottom:1px solid #2e2621;color:#b8afa6;">BLOCKED — Awaits authorized client dataset &amp; human-adjudicated ground truth</td></tr>
+                        <tr><td style="border-bottom:1px solid #2e2621;color:#f2a600;font-weight:700;">G2 · Model Candidate</td><td style="border-bottom:1px solid #2e2621;color:#b8afa6;">BLOCKED — Local YOLO11m is AGPL-3.0 / CarDD eval-only (replacement required)</td></tr>
+                        <tr><td style="border-bottom:1px solid #2e2621;color:#f2a600;font-weight:700;">G3 · Operational Pilot</td><td style="border-bottom:1px solid #2e2621;color:#b8afa6;">BLOCKED — Awaits live camera share integration, booth ROI calibration &amp; 30s SLA</td></tr>
+                        <tr><td style="color:#ec4647;font-weight:700;">G4 · Production Sign-Off</td><td style="color:#b8afa6;">BLOCKED — Awaits PostgreSQL cutover, TLS, backup/restore drill &amp; accuracy sign-off</td></tr>
+                      </table>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr><td style="height:14px;"></td></tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td style="padding:14px 20px;border-radius:14px;background-color:#171311;border:1px solid #352c27;font-size:11.5px;color:#9b9188;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>Vehicle Inspection AI · Studio v2.0 Quality Engineering Automation</td>
+                  <td align="right">Generated at {{TIMESTAMP_IST}} · {{ENVIRONMENT}} ({{BUILD_VERSION}})</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

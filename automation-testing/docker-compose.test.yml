@@ -1,0 +1,46 @@
+# Isolated Docker Compose test stack for Vehicle Inspection Studio v2.0
+# Uses disposable tmpfs/named test volumes and never mounts data/studio or QCD Images.
+x-test-backend: &test-backend
+  build: ../backend
+  environment:
+    VI_DATA_DIR: /tmp/vi-test-data
+    VI_MODELS_DIR: /models
+    VI_WATCH_ROOTS: /tmp/vi-watch
+    VI_ALLOWED_ORIGINS: http://127.0.0.1:3188,http://localhost:3188
+    VI_SCAN_SECONDS: "1"
+  volumes:
+    - ../models/weights:/models:ro
+    - test_data:/tmp/vi-test-data
+    - test_watch:/tmp/vi-watch
+
+services:
+  test-api:
+    <<: *test-backend
+    ports:
+      - "127.0.0.1:8188:8088"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/api/health')"]
+      interval: 5s
+      retries: 12
+
+  test-worker:
+    <<: *test-backend
+    command: ["python", "-m", "app.workers"]
+    depends_on:
+      test-api:
+        condition: service_healthy
+
+  test-web:
+    build:
+      context: ../frontend
+      args:
+        VI_API_URL: http://test-api:8088
+    ports:
+      - "127.0.0.1:3188:3088"
+    depends_on:
+      test-api:
+        condition: service_healthy
+
+volumes:
+  test_data:
+  test_watch:

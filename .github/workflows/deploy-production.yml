@@ -1,0 +1,55 @@
+name: Controlled On-Premise Production Deployment (Gated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Approved release tag / SHA
+        required: true
+      confirm_g4_signoff:
+        description: Explicit confirmation that G1-G4 gates and D01-D17 decisions are approved
+        type: choice
+        options: ["NO", "YES_AUTHORIZED"]
+        default: "NO"
+
+permissions:
+  contents: read
+
+jobs:
+  production-gate-check:
+    name: Verify G0-G4 Release Readiness & Non-Commercial Model Packaging
+    runs-on: ubuntu-latest
+    environment: production
+    if: ${{ inputs.confirm_g4_signoff == 'YES_AUTHORIZED' && vars.PRODUCTION_INFRA_READY == 'true' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run Read-Only Production Smoke & Commercially Approved Packaging Checks
+        env:
+          TEST_ENV: ci
+          BUILD_VERSION: ${{ inputs.release_version }}
+        run: |
+          cd automation-testing
+          npm ci --no-audit --no-fund
+          npx playwright test tests/deployment
+
+      - name: Emit Read-Only Production Verification Summary & Mail Alert
+        if: always()
+        env:
+          TEST_ENV: production
+          BUILD_VERSION: ${{ inputs.release_version }}
+          DEPLOYMENT_ID: prod-${{ github.run_id }}
+          QA_SMTP_HOST: smtp.gmail.com
+          QA_SMTP_PORT: "587"
+          QA_SMTP_USE_TLS: "true"
+          QA_GMAIL_ADDRESS: ${{ secrets.QA_GMAIL_ADDRESS }}
+          QA_GMAIL_APP_PASSWORD: ${{ secrets.QA_GMAIL_APP_PASSWORD }}
+          QA_REPORT_RECIPIENTS: ${{ secrets.QA_REPORT_RECIPIENTS }}
+        run: |
+          cd automation-testing
+          npm run report:generate
+          npm run email:send || true

@@ -1,0 +1,28 @@
+{
+  "name": "vehicle-inspection-studio",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3088",
+    "build": "next build",
+    "start": "next start -p 3088",
+    "lint": "eslint app components lib",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "eslint": "9.39.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.50.0",
+    "vitest": "2.1.9"
+  }
+}

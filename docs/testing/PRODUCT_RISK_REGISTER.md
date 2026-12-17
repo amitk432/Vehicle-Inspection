@@ -1,0 +1,18 @@
+# Product & Quality Risk Register | Vehicle Inspection AI
+
+**Date:** 17 December 2026
+
+| Risk ID | Risk Description | Impact | Likelihood | Severity | Mitigation & Automated Test Gate |
+|---|---|---|---|---|---|
+| **RISK-01** | **Unredacted licence plate leaked to NVIDIA NIM** (plate detector missed, skipped, or failed open) | Critical (Privacy / DPDP breach) | Medium | **P0** | Server enforces `plates_checked=True` fail-closed; P0 `tests/privacy/` tests verify `409` on unchecked `variant=redacted`, inspect every mocked NIM HTTP payload pixel-for-pixel, and enforce zero unblurred pixels inside detected plate boxes. |
+| **RISK-02** | **AI model auto-confirms or auto-approves inspection / false clean car claim** | Critical (Safety & Trust) | Low | **P0** | P0 `tests/approval/` verifies neither YOLO11m, NIM, nor `screen_findings` can mark `confirmed` or `approved`; unresolved proposals return `409`; `no_damage_found` never asserts roadworthiness. |
+| **RISK-03** | **Incomplete coverage hides confirmed damage** | High (Missed defect) | Medium | **P0** | P0 approval truth table tests assert `coverage_complete=False` + confirmed damage sets `outcome="incomplete"` AND preserves `snapshot["damage_found"] == True`. |
+| **RISK-04** | **Original image bytes altered or capture events silently deduplicated** | Critical (Evidence loss) | Low | **P0** | P0 `tests/evidence_integrity/` verifies SHA-256 byte identity end-to-end, `0o444` file permissions, and distinct `images` event IDs sharing one `blobs` row. |
+| **RISK-05** | **Approved immutable report overwritten by amendment or stale inspector** | High (Audit failure) | Medium | **P0** | Optimistic `version` lock returns `409`; post-approval edits transition car to `amended`, leave `Report v1` snapshot/hash untouched, and create `Report v2`. |
+| **RISK-06** | **Commercial distribution of AGPL-3.0 / CarDD evaluation damage weights** | Critical (Legal / Licence) | Medium | **P0** | Governance test suite (`tests/ai_ml/` / `model_governance`) inspects model manifests and blocks production packaging when AGPL/non-commercial weights are flagged as production-enabled. |
+| **RISK-07** | **Booth lighting reflections trigger high false-positive damage proposals** | High (Inspector fatigue) | High | **P1** | Test `screen_findings` non-auto-reject behavior (`filtered` bucket), non-reproposal of rejected overlapping boxes, and synthetic reflection negative fixtures. |
+| **RISK-08** | **Wrong vehicle grouping via noisy OCR or parked background car** | High (Mixed vehicle evidence) | Medium | **P1** | Validate OCR `>=0.90` + edit-distance `<=2` isolation, background vehicle exclusion (`other_vehicles`), manual assignment & car merge audit trails. |
+| **RISK-09** | **Stale worker overwrites newer job result after lease timeout** | High (Data corruption) | Medium | **P1** | Worker lease-fencing tests expire leases deterministically and assert `fence()` rejects stale worker commits. |
+| **RISK-10** | **Unauthorized RBAC mutation or CSRF / Origin bypass** | Critical (Security) | Low | **P0** | Full 4-role API RBAC matrix + CSRF missing/mismatch + foreign `Origin` + rate-limit tests (`401`/`403`/`429`). |
+| **RISK-11** | **Canvas display scaling corrupts canonical source pixel coordinates** | Medium (Misplaced defect) | Medium | **P1** | Hypothesis property tests + Playwright multi-viewport tests verify `[x1, y1, x2, y2]` persists in source image pixels regardless of browser/viewport size. |
+| **RISK-12** | **Print button / UI chrome included on printed report (`.no-print` CSS missing)** | Low (Cosmetic) | High | **P2** | Observed in `globals.css` vs `report/[version]/page.tsx`; logged in audit and tested via `@media print` CSS inspection. |

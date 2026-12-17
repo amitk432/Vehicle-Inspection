@@ -1,0 +1,8 @@
+exclude_dirs:
+  - .venv
+  - node_modules
+  - tests
+skips:
+  - B101
+  - B404
+  - B603

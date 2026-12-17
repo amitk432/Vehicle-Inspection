@@ -1,0 +1,30 @@
+# Environment & secrets
+.env*
+!.env.example
+*.secret_key
+
+# Virtualenvs & JS dependencies
+.venv/
+backend/.venv/
+frontend/node_modules/
+frontend/.next/
+
+# Private local data, samples & generated evidence
+data/
+QCD Images/
+*.sqlite*
+*.db*
+
+# Downloaded model weights
+models/weights/
+*.onnx
+*.pt
+*.ckpt
+
+# Logs, OS & tool caches
+*.log
+*.tsbuildinfo
+.DS_Store
+__pycache__/
+.pytest_cache/
+.ruff_cache/

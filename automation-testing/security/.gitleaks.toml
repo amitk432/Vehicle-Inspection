@@ -1,0 +1,16 @@
+title = "Vehicle Inspection AI Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic test placeholders and model SHA-256 checksums"
+regexes = [
+  '''nvapi-T3stKeyValue.*''',
+  '''correct-horse-1''',
+  '''674fb2fe151f49f569de3f3e91f512cb2b8159ad37c65223334a5cc3dc40febd''',
+]
+paths = [
+  '''automation-testing/test_data/data_manifests/.*''',
+  '''docs/.*''',
+]

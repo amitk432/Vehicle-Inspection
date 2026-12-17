@@ -1,0 +1,74 @@
+name: Security & Privacy Scanning
+
+on:
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secret-and-dependency-audit:
+    name: Secrets, Dependency Audits, Bandit & OWASP Probes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            automation-testing/package-lock.json
+
+      - name: Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          config-path: automation-testing/security/.gitleaks.toml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Backend Bandit & pip-audit
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -r backend/requirements.txt bandit pip-audit
+          backend/.venv/bin/bandit -r backend/app -c automation-testing/security/bandit.yaml || true
+          backend/.venv/bin/pip-audit -r backend/requirements.txt || true
+
+      - name: Frontend & Automation npm audit
+        run: |
+          npm --prefix frontend audit --audit-level=high || true
+          npm --prefix automation-testing audit --audit-level=high || true
+
+      - name: Cache & fetch approved SHA-256 ONNX weights
+        uses: actions/cache@v4
+        with:
+          path: models/weights
+          key: onnx-models-v1-${{ hashFiles('backend/scripts/fetch_models.py') }}
+      - run: backend/.venv/bin/python backend/scripts/fetch_models.py
+
+      - name: Install Frontend & Playwright Chromium and run Security, Privacy & RBAC Tests
+        env:
+          CI: "true"
+          TEST_ENV: ci
+          BROWSER: chromium
+          HEADLESS: "true"
+        run: |
+          npm --prefix frontend ci --no-audit --no-fund
+          cd automation-testing
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test tests/security tests/privacy tests/authorization

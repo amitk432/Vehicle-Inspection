@@ -1,0 +1,41 @@
+# Enterprise Release Quality Gates for Vehicle Inspection AI (Studio v2.0)
+# NOTE: Overall regression pass rate NEVER overrides a failed P0 privacy, evidence, approval, or RBAC gate.
+
+quality_gates:
+  smoke_pass_rate_min: 100.0
+  p0_privacy_pass_rate_min: 100.0
+  p0_evidence_integrity_pass_rate_min: 100.0
+  p0_human_approval_pass_rate_min: 100.0
+  p0_rbac_pass_rate_min: 100.0
+  p0_job_fencing_pass_rate_min: 100.0
+  overall_regression_pass_rate_min: 98.0
+  max_unauthorized_outbound_images: 0
+  max_silent_image_losses: 0
+  max_original_evidence_corruptions: 0
+  max_unauthorized_approvals: 0
+  max_high_critical_security_findings: 0
+  max_critical_a11y_violations: 0
+  max_flaky_rate_pct: 2.0
+  backend_line_coverage_target_pct: 80.0
+  critical_safety_branch_coverage_target_pct: 90.0
+
+performance_targets:
+  # Pilot/Production SLA targets (measured on target hardware with real capture traces; not M2 guarantees)
+  pilot_draft_readiness_p95_seconds: 30.0
+  read_api_p95_ms: 500.0
+
+model_governance:
+  prohibit_agpl_noncommercial_in_production_release: true
+  restricted_weights:
+    - file: "damage-yolo11m-neg-int8.onnx"
+      license: "AGPL-3.0"
+      data_restriction: "CarDD non-commercial research only"
+      allowed_stages: ["development", "evaluation"]
+      blocked_stages: ["production_commercial"]
+
+official_project_gates:
+  G0_engineering_feasibility: "Passed (native ARM64 + ONNX + review + tests)"
+  G1_data_readiness: "BLOCKED — awaiting authorized ground-truth customer multi-camera dataset"
+  G2_model_candidate: "BLOCKED — commercial damage weights require Apache-2.0 RF-DETR fine-tune"
+  G3_operational_pilot: "BLOCKED — awaiting live source integration & 30s trace benchmark"
+  G4_production_signoff: "BLOCKED — awaiting G1-G3, PostgreSQL migration, TLS, backup/restore & client sign-off"
