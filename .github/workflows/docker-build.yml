@@ -10,6 +10,7 @@ on:
       - "automation-testing/docker-compose.test.yml"
       - "backend/requirements.txt"
       - "frontend/package-lock.json"
+      - ".github/workflows/docker-build.yml"
   workflow_dispatch:
 
 permissions:
@@ -55,14 +56,14 @@ jobs:
           tags: vehicle-inspection-web:${{ github.sha }}
 
       - name: Trivy image vulnerability scan (API)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: vehicle-inspection-api:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
 
       - name: Trivy image vulnerability scan (Web)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: vehicle-inspection-web:${{ github.sha }}
           severity: CRITICAL,HIGH

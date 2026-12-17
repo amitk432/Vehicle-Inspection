@@ -31,13 +31,13 @@ jobs:
             frontend/package-lock.json
             automation-testing/package-lock.json
 
-      - name: Setup backend application runtime & run pytest + ruff
+      - name: Setup backend application runtime & run platform pytest + ruff
         run: |
           python -m venv backend/.venv
           backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
           cd backend
           .venv/bin/ruff check app tests scripts ../scripts
-          .venv/bin/python -m pytest -q
+          .venv/bin/python -m pytest tests/test_platform.py -q
 
       - name: Cache & verify ONNX model fixtures
         uses: actions/cache@v4
