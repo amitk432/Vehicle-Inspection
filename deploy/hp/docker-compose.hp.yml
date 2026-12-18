@@ -1,0 +1,65 @@
+# HP Private Cloud Server Override — Vehicle Inspection Studio (Intel Core i7-8665U AMD64 / 12 GB WSL2 RAM)
+# Preserves single AI worker, CPU-only ONNX execution, immutable originals, mandatory human approval,
+# and bounds OpenMP/ONNX threads so Delta Research protection workers retain CPU headroom.
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  api:
+    restart: unless-stopped
+    logging: *logs
+    volumes:
+      - ${VEHICLE_DATA_DIR:-/srv/data/vehicle}/studio:/data
+      - ${VEHICLE_DATA_DIR:-/srv/data/vehicle}/models:/models:ro
+      - ${VEHICLE_DATA_DIR:-/srv/data/vehicle}/watch:/watch:ro
+    environment:
+      VI_DATA_DIR: /data
+      VI_MODELS_DIR: /models
+      VI_WATCH_ROOTS: /watch
+      VI_ALLOWED_ORIGINS: ${VI_ALLOWED_ORIGINS:-https://inspection.amitkumartech.in,http://localhost:3088,http://127.0.0.1:3088}
+      VI_SECURE_COOKIES: ${VI_SECURE_COOKIES:-1}
+      VI_SCAN_SECONDS: ${VI_SCAN_SECONDS:-30}
+    mem_limit: 1024m
+    cpus: 1.5
+    cpu_shares: 768
+    networks: [vehicle_internal]
+
+  worker:
+    restart: unless-stopped
+    logging: *logs
+    volumes:
+      - ${VEHICLE_DATA_DIR:-/srv/data/vehicle}/studio:/data
+      - ${VEHICLE_DATA_DIR:-/srv/data/vehicle}/models:/models:ro
+      - ${VEHICLE_DATA_DIR:-/srv/data/vehicle}/watch:/watch:ro
+    environment:
+      VI_DATA_DIR: /data
+      VI_MODELS_DIR: /models
+      VI_WATCH_ROOTS: /watch
+      OMP_NUM_THREADS: "2"
+      ORT_INTRA_OP_NUM_THREADS: "2"
+      ORT_INTER_OP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "2"
+      MALLOC_ARENA_MAX: "2"
+    mem_limit: 2560m
+    cpus: 2.0
+    cpu_shares: 256
+    oom_score_adj: 200
+    networks: [vehicle_internal]
+
+  web:
+    restart: unless-stopped
+    logging: *logs
+    ports:
+      - "127.0.0.1:3088:3088"
+    mem_limit: 512m
+    cpus: 0.75
+    cpu_shares: 512
+    networks: [vehicle_internal]
+
+networks:
+  vehicle_internal:
+    driver: bridge

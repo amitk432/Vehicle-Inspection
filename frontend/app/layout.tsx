@@ -5,7 +5,17 @@ import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
-export const metadata: Metadata = { title: "Vehicle Inspection Studio", description: "On-premise vehicle imperfection inspection." };
+export const metadata: Metadata = {
+  title: "Vehicle Inspection Studio",
+  description: "On-premise vehicle imperfection inspection.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+    apple: "/icon.svg",
+  },
+};
 export const viewport: Viewport = { themeColor: "#1d1612" };
 
 // Set the theme before paint to avoid a flash.

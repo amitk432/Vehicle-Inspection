@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, setCsrf, useApi } from "@/lib/api";
 import { carTitle, initials, plural } from "@/lib/format";
 import type { CarListItem, Role, User } from "@/lib/types";
@@ -148,9 +148,18 @@ function SearchButton() {
 
 function UserMenu({ user }: { user: User }) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    addEventListener("pointerdown", onDown);
+    addEventListener("keydown", onKey);
+    return () => { removeEventListener("pointerdown", onDown); removeEventListener("keydown", onKey); };
+  }, [open]);
   const logout = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); location.href = "/login"; };
   return (
-    <div style={{ position: "relative" }}>
+    <div ref={ref} style={{ position: "relative" }}>
       <button data-testid="account-menu-trigger" className="avatar" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Account: ${user.display_name}`}>{initials(user.display_name)}<span className="online" /></button>
       {open && (
         <div data-testid="account-menu" className="glass" style={{ position: "absolute", right: 0, top: 62, width: 240, padding: 10, borderRadius: 22, animation: "pop .3s var(--spring) both" }} role="menu">

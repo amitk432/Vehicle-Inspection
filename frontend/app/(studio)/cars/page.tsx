@@ -25,8 +25,9 @@ function Cars() {
     <>
       <PageHead title="Cars" sub="Each tile is one physical vehicle, grouped from its photos and confirmed by an inspector.">
         <div className="hstack" style={{ position: "relative" }}>
-          <Icon name="search" size={18} style={{ position: "absolute", left: 16, opacity: .7 }} />
-          <input data-testid="cars-search-input" className="input" style={{ borderRadius: 999, paddingLeft: 44, width: 280 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Plate, make or model" aria-label="Search cars" />
+          <Icon name="search" size={18} style={{ position: "absolute", left: 16, opacity: .7, pointerEvents: "none" }} />
+          <input data-testid="cars-search-input" className="input" style={{ borderRadius: 999, paddingLeft: 44, paddingRight: q ? 40 : 16, width: 280 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Plate, make or model" aria-label="Search cars" />
+          {q && <button type="button" className="icon-btn sm" style={{ position: "absolute", right: 6, width: 32, height: 32 }} onClick={() => setQ("")} aria-label="Clear search"><Icon name="x" size={15} /></button>}
         </div>
       </PageHead>
       <div className="hstack wrap rise" role="tablist" aria-label="Filter by status" style={{ marginBottom: 20 }}>

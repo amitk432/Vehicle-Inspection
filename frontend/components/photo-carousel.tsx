@@ -15,10 +15,14 @@ export function PhotoCarousel({ images, start, findingsOn, onAnnotate, onClose }
   const im = images[i];
   const go = (d: number) => setI((k) => (k + d + images.length) % images.length);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+    const k = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest("input, textarea, select")) return;
+      if (e.key === "ArrowRight") setI((idx) => (idx + 1) % images.length);
+      else if (e.key === "ArrowLeft") setI((idx) => (idx - 1 + images.length) % images.length);
+    };
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
-  });
+  }, [images.length]);
   useEffect(() => { strip.current?.children[i]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }, [i]);
   if (!im) return null;
   const n = findingsOn(im.id);

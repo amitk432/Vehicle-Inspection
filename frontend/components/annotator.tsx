@@ -41,7 +41,7 @@ export function Annotator({ image, findings, panels, canEdit, onSave, showPlates
   const setCoord = (i: number, v: string) => { const b = [...(box ?? [0, 0, 0, 0])]; b[i] = Math.max(0, Math.min(i % 2 ? H : W, Number(v) || 0)); setBox(b); };
 
   return (
-    <div className="grid" style={{ gridTemplateColumns: "minmax(0, 2.2fr) minmax(260px, 1fr)", gap: 20 }}>
+    <div className="annot-grid">
       <div>
         <div className="annot">
           <img src={`/api/images/${image.id}/file?variant=original`} alt={`${cameraLabel(image.camera)} photo ${image.name}`} draggable={false} />
